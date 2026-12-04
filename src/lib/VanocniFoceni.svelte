@@ -9,7 +9,7 @@
   const lateNovemberSlots = ['11:45', '12:30', '13:15', '14:00', '14:45'];
   const decemberSlots = ['12:30', '13:15', '14:00', '14:45'];
 
-  // Termíny, které již proběhly nebo jsou plně obsazené (včetně dřívějších časů pro sociální důkaz)
+  // Termíny, které již proběhly nebo jsou plně obsazené
   const closedSlots = [
     // 7. 11. (proběhlo)
     '2026-11-07 12:15',
@@ -17,13 +17,22 @@
     '2026-11-07 13:45',
     '2026-11-07 14:30',
     '2026-11-07 15:15',
-    // Obsazené dřívější termíny v listopadu (-45 min)
+    // 14. 11. (proběhlo)
     '2026-11-14 12:15',
-    '2026-11-28 11:45'
+    '2026-11-14 13:00',
+    '2026-11-14 13:45',
+    '2026-11-14 14:30',
+    '2026-11-14 15:15',
+    // 28. 11. (proběhlo)
+    '2026-11-28 11:45',
+    '2026-11-28 12:30',
+    '2026-11-28 13:15',
+    '2026-11-28 14:00',
+    '2026-11-28 14:45'
   ];
 
   const days = [
-    { date: '2026-11-07', label: 'Sobota 7. 11.', month: 'Listopad 2026 (Proběhlo)', slots: novemberSlots },
+    { date: '2026-11-07', label: 'Sobota 7. 11.', month: 'Listopad 2026', slots: novemberSlots },
     { date: '2026-11-14', label: 'Sobota 14. 11.', month: 'Listopad 2026', slots: novemberSlots },
     { date: '2026-11-28', label: 'Sobota 28. 11.', month: 'Listopad 2026', slots: lateNovemberSlots },
     { date: '2026-12-05', label: 'Sobota 5. 12.', month: 'Prosinec 2026', slots: decemberSlots }
@@ -33,8 +42,31 @@
     return day?.slots || novemberSlots;
   }
 
-  // Výchozí den nastaven na nejbližší volnou sobotu (Sobota 14. 11.)
-  let selectedDay = days[1];
+  function isDayPast(dayDate) {
+    if (typeof window === 'undefined') return dayDate < '2026-12-04';
+    const now = new Date();
+    const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    return dayDate < todayIso;
+  }
+
+  function isSlotPast(dayDate, time) {
+    if (isDayPast(dayDate)) return true;
+    if (typeof window === 'undefined') return false;
+    return new Date(`${dayDate}T${time}:00`) <= new Date();
+  }
+
+  function getDaySubLabel(day) {
+    if (isDayPast(day.date) || day.date < '2026-12-04') {
+      return `${day.month} (Proběhlo)`;
+    }
+    if (day.date === '2026-12-05') {
+      return `${day.month} (Poslední termín)`;
+    }
+    return day.month;
+  }
+
+  // Výchozí den nastaven automaticky na nejbližší volnou sobotu (Sobota 5. 12.)
+  let selectedDay = days.find(d => !isDayPast(d.date)) || days[days.length - 1];
   let selectedSlot = null;
 
   // Real Christmas 2026 Sample Photos
@@ -120,6 +152,7 @@
 
   function isSlotBooked(dayDate, time, currentBooked = bookedSlots) {
     const key = `${dayDate} ${time}`;
+    if (isSlotPast(dayDate, time)) return true;
     if (closedSlots.some(s => s.startsWith(key))) return true;
     return currentBooked.some(s => s.startsWith(key));
   }
@@ -553,7 +586,7 @@
                 >
                   <div class="day-info">
                     <span class="day-label">{day.label}</span>
-                    <span class="day-sub">{day.month}</span>
+                    <span class="day-sub">{getDaySubLabel(day)}</span>
                   </div>
                   <span class="day-spots" class:full={freeCount === 0}>
                     {#if freeCount === 0}
