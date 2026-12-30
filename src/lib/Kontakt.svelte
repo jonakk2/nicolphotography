@@ -7,7 +7,7 @@
 
 <svelte:head>
   <title>Kontakt & Rezervace | Nicol Juráňová – Fotografka Hranice na Moravě</title>
-  <meta name="description" content="Kontaktujte fotografku Nicol Juráňovou. Domluvte si termín pro rodinné, párové, portrétní nebo vánoční focení v okolí Hranic na Moravě a Olomouckém kraji." />
+  <meta name="description" content="Kontaktujte fotografku Nicol Juráňovou. Domluvte si termín pro rodinné, párové, těhotenské, portrétní nebo mazlíčkové focení v okolí Hranic na Moravě a Olomouckém kraji." />
   <meta name="keywords" content="kontakt fotografka Hranice, rezervace focení Olomouc, fotograf Hranice na Moravě kontakt, Nicol Juráňová telefon email" />
   <link rel="canonical" href="https://nicolphotography.cz/kontakt" />
 
